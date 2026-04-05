@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="theme-color" content="#0a0a0a"/>
+<link rel="manifest" href="manifest.json"/>
+<title>IG Vault</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #0a0a0a;
+  --surface: #141414;
+  --surface2: #1e1e1e;
+  --surface3: #2a2a2a;
+  --border: #2e2e2e;
+  --border2: #3a3a3a;
+  --text: #f0f0f0;
+  --text2: #a0a0a0;
+  --text3: #606060;
+  --accent: #e1306c;
+  --accent2: #fd1d1d;
+  --accent3: #fcaf45;
+  --gold: #f5c518;
+  --green: #22c55e;
+  --blue: #3b82f6;
+  --purple: #a855f7;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.4);
+  --shadow-lg: 0 20px 60px rgba(0,0,0,0.6);
+  --font: 'Sora', sans-serif;
+  --mono: 'DM Mono', monospace;
+  --transition: 0.2s cubic-bezier(0.4,0,0.2,1);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* ── TOPBAR ── */
+#topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(10,10,10,0.92); backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px; height: 60px;
+  display: flex; align-items: center; gap: 16px;
+}
+.logo {
+  font-size: 20px; font-weight: 700; letter-spacing: -0.5px;
+  background: linear-gradient(135deg, var(--accent), var(--accent3));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  white-space: nowrap; flex-shrink: 0;
+}
+#search-wrap {
+  flex: 1; max-width: 380px;
+  display: flex; align-items: center; gap: 10px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 0 14px;
+  transition: border-color var(--transition);
+}
+#search-wrap:focus-within { border-color: var(--accent); }
+#search-wrap svg { flex-shrink: 0; color: var(--text3); }
+#search { background: none; border: none; outline: none; color: var(--text); font-family: var(--font); font-size: 14px; width: 100%; padding: 10px 0; }
+#search::placeholder { color: var(--text3); }
+.topbar-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 16px; border-radius: var(--radius-sm);
+  font-family: var(--font); font-size: 13px; font-weight: 600;
+  cursor: pointer; border: none; transition: all var(--transition); white-space: nowrap;
+}
+.btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+.btn-primary:hover { opacity: 0.85; transform: translateY(-1px); }
+.btn-ghost { background: var(--surface2); color: var(--text2); border: 1px solid var(--border); }
+.btn-ghost:hover { background: var(--surface3); color: var(--text); }
+.btn-green { background: linear-gradient(135deg, #16a34a, #22c55e); color: #fff; }
+.btn-green:hover { opacity: 0.85; transform: translateY(-1px); }
+.btn-icon { width: 36px; height: 36px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 8px; }
+
+/* ── SIDEBAR ── */
+#sidebar {
+  position: fixed; top: 60px; left: 0; bottom: 0;
+  width: 240px; z-index: 90;
+  background: var(--surface); border-right: 1px solid var(--border);
+  overflow-y: auto; overflow-x: hidden;
+  display: flex; flex-direction: column;
+  transition: transform var(--transition);
+}
+.sidebar-section-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 1.5px;
+  color: var(--text3); text-transform: uppercase; padding: 20px 18px 8px;
+}
+.sidebar-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 18px; cursor: pointer;
+  border-radius: 10px; margin: 2px 8px;
+  transition: all var(--transition);
+  position: relative; color: var(--text2);
+  font-size: 14px; font-weight: 500; user-select: none;
+}
+.sidebar-item:hover { background: var(--surface2); color: var(--text); }
+.sidebar-item.active { background: linear-gradient(135deg, rgba(225,48,108,0.15), rgba(253,29,29,0.08)); color: var(--text); }
+.sidebar-item.active::before {
+  content: ''; position: absolute; left: -8px; top: 50%; transform: translateY(-50%);
+  width: 3px; height: 20px; background: var(--accent); border-radius: 2px;
+}
+.sidebar-item .cat-icon { font-size: 16px; flex-shrink: 0; }
+.sidebar-item .cat-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar-item .cat-count {
+  font-size: 11px; font-family: var(--mono);
+  background: var(--surface3); color: var(--text3);
+  padding: 2px 7px; border-radius: 20px; flex-shrink: 0;
+}
+.sidebar-item .cat-actions { display: none; gap: 4px; flex-shrink: 0; }
+.sidebar-item:hover .cat-actions { display: flex; }
+.sidebar-item .cat-actions button {
+  background: none; border: none; cursor: pointer; color: var(--text3);
+  padding: 3px; border-radius: 5px; transition: color var(--transition);
+  display: flex; align-items: center;
+}
+.sidebar-item .cat-actions button:hover { color: var(--text); }
+.sidebar-item .cat-actions button.del:hover { color: #ef4444; }
+.sidebar-divider { height: 1px; background: var(--border); margin: 10px 18px; }
+.sidebar-add-btn {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 18px; cursor: pointer; border-radius: 10px; margin: 2px 8px 16px;
+  color: var(--text3); font-size: 14px; font-weight: 500;
+  transition: all var(--transition); border: 1.5px dashed var(--border2);
+}
+.sidebar-add-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(225,48,108,0.05); }
+
+/* Drive status in sidebar */
+.drive-status {
+  margin: 8px; padding: 10px 14px; border-radius: var(--radius-sm);
+  background: var(--surface2); border: 1px solid var(--border);
+  font-size: 12px; color: var(--text3);
+  display: flex; align-items: center; gap: 8px;
+}
+.drive-status .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border2); flex-shrink: 0; }
+.drive-status.connected .dot { background: var(--green); box-shadow: 0 0 6px var(--green); }
+
+/* ── MAIN ── */
+#main { margin-left: 240px; margin-top: 60px; padding: 28px 28px 60px; min-height: calc(100vh - 60px); }
+
+/* ── COLLECTION HEADER ── */
+#collection-header { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+.collection-title { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; display: flex; align-items: center; gap: 10px; }
+.collection-title .emoji { font-size: 28px; }
+.collection-count {
+  font-size: 13px; font-family: var(--mono); color: var(--text3);
+  background: var(--surface2); padding: 3px 10px; border-radius: 20px; margin-left: 4px;
+}
+.header-right { display: flex; align-items: center; gap: 10px; margin-left: auto; flex-wrap: wrap; }
+
+/* Sort */
+.sort-wrap { position: relative; }
+.sort-btn {
+  display: flex; align-items: center; gap: 7px;
+  background: var(--surface2); border: 1px solid var(--border);
+  color: var(--text2); padding: 8px 14px; border-radius: var(--radius-sm);
+  font-family: var(--font); font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all var(--transition);
+}
+.sort-btn:hover { border-color: var(--border2); color: var(--text); }
+.sort-dropdown {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 50;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); overflow: hidden;
+  min-width: 180px; box-shadow: var(--shadow); display: none;
+}
+.sort-dropdown.open { display: block; animation: fadeIn 0.15s ease; }
+.sort-option { padding: 10px 16px; cursor: pointer; font-size: 13px; font-weight: 500; transition: background var(--transition); display: flex; align-items: center; gap: 8px; }
+.sort-option:hover { background: var(--surface3); }
+.sort-option.active { color: var(--accent); }
+
+/* ── GRID ── */
+#grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+
+/* ── CARD ── */
+.card {
+  position: relative; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden;
+  transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+}
+.card:hover { border-color: var(--border2); transform: translateY(-3px); box-shadow: var(--shadow); }
+
+.card-embed-wrap {
+  width: 100%; background: var(--surface2);
+  display: flex; align-items: center; justify-content: center;
+  position: relative; min-height: 200px; overflow: hidden;
+}
+.card-embed-wrap .instagram-media {
+  margin: 0 !important; min-width: 0 !important; width: 100% !important;
+  border: none !important; border-radius: 0 !important; box-shadow: none !important;
+}
+.embed-loading { width: 100%; padding: 28px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: var(--text3); }
+.embed-loading .sk { background: var(--surface3); border-radius: 6px; animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{opacity:0.4} 50%{opacity:0.8} }
+.sk-circle { width: 48px; height: 48px; border-radius: 50%; }
+.sk-line { height: 10px; width: 80%; }
+.sk-line2 { height: 10px; width: 55%; }
+.sk-thumb { width: 100%; height: 260px; border-radius: 8px; }
+.embed-fallback { width: 100%; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.embed-fallback .icon { font-size: 36px; opacity: 0.5; }
+.embed-fallback p { font-size: 12px; color: var(--text3); line-height: 1.5; }
+.embed-fallback a { font-size: 12px; color: var(--accent); text-decoration: none; font-weight: 600; display: flex; align-items: center; gap: 5px; }
+
+.card-meta-bar { padding: 10px 14px 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+.card-meta-top { display: flex; align-items: center; gap: 8px; }
+.card-title-input {
+  flex: 1; background: none; border: none; outline: none;
+  color: var(--text); font-family: var(--font); font-size: 13px; font-weight: 600;
+  cursor: text; min-width: 0;
+}
+.card-title-input:focus { background: var(--surface3); border-radius: 4px; padding: 2px 5px; margin: -2px -5px; }
+.card-rating-pill {
+  font-size: 11px; font-family: var(--mono); font-weight: 600;
+  color: var(--gold); background: rgba(245,197,24,0.1); border: 1px solid rgba(245,197,24,0.2);
+  padding: 2px 8px; border-radius: 20px; flex-shrink: 0;
+  display: flex; align-items: center; gap: 3px;
+}
+.card-meta-bottom { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.card-date { font-size: 10px; font-family: var(--mono); color: var(--text3); }
+
+.card-actions {
+  position: absolute; top: 10px; right: 10px;
+  display: flex; gap: 6px; opacity: 0; transition: opacity 0.2s ease; z-index: 10;
+}
+.card:hover .card-actions { opacity: 1; }
+.card-action-btn {
+  width: 30px; height: 30px; border-radius: 8px;
+  background: rgba(10,10,10,0.75); backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.12);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: #fff; transition: all var(--transition);
+}
+.card-action-btn:hover { background: rgba(255,255,255,0.15); }
+.card-action-btn.del:hover { background: rgba(239,68,68,0.6); }
+
+.card-badges-overlay { position: absolute; top: 10px; left: 10px; z-index: 10; display: flex; flex-wrap: wrap; gap: 4px; pointer-events: none; }
+.badge {
+  font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 20px;
+  background: rgba(0,0,0,0.65); backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.15); color: #fff;
+  display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
+}
+.card-notes-indicator { font-size: 10px; color: var(--text3); display: flex; align-items: center; gap: 3px; cursor: help; flex-shrink: 0; margin-left: auto; }
+
+/* ── CATEGORY GRID ── */
+#cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; }
+.cat-card {
+  position: relative; aspect-ratio: 1;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden; cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+}
+.cat-card:hover { border-color: var(--border2); transform: translateY(-4px); box-shadow: var(--shadow); }
+.cat-card-bg { position: absolute; inset: 0; background: var(--surface2); }
+.cat-card-overlay-bg { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.2) 100%); }
+.cat-card-label { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; }
+.cat-card-label .emoji { font-size: 22px; display: block; margin-bottom: 4px; }
+.cat-card-label .name { font-size: 14px; font-weight: 700; color: #fff; display: block; text-shadow: 0 1px 6px rgba(0,0,0,0.6); }
+.cat-card-label .count { font-size: 11px; color: rgba(255,255,255,0.6); font-family: var(--mono); display: block; margin-top: 2px; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,0.7); backdrop-filter: blur(6px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px; animation: fadeIn 0.15s ease;
+}
+.modal {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+  width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
+  box-shadow: var(--shadow-lg); animation: slideUp 0.2s cubic-bezier(0.4,0,0.2,1);
+}
+.modal-header { padding: 22px 24px 0; display: flex; align-items: center; justify-content: space-between; }
+.modal-title { font-size: 18px; font-weight: 700; }
+.modal-close {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: var(--surface2); border: 1px solid var(--border);
+  color: var(--text2); cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: all var(--transition);
+}
+.modal-close:hover { background: var(--surface3); color: var(--text); }
+.modal-body { padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 12px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.8px; }
+.field input, .field textarea, .field select {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 14px;
+  color: var(--text); font-family: var(--font); font-size: 14px;
+  outline: none; transition: border-color var(--transition); width: 100%;
+}
+.field input:focus, .field textarea:focus, .field select:focus { border-color: var(--accent); }
+.field textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+.field select option { background: var(--surface2); }
+.rating-value { font-family: var(--mono); font-size: 16px; font-weight: 500; color: var(--gold); min-width: 28px; text-align: center; }
+input[type=range] {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+  border-radius: 3px; background: var(--surface3); outline: none; cursor: pointer;
+  border: none !important; padding: 0 !important;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 0 3px rgba(225,48,108,0.2); transition: box-shadow 0.15s;
+}
+.badge-selector { display: flex; flex-wrap: wrap; gap: 8px; }
+.badge-toggle {
+  font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 20px;
+  border: 1.5px solid var(--border); background: var(--surface2); color: var(--text2);
+  cursor: pointer; transition: all var(--transition); display: flex; align-items: center; gap: 5px;
+}
+.badge-toggle.selected { border-color: var(--accent); background: rgba(225,48,108,0.12); color: var(--text); }
+.emoji-pick { display: flex; flex-wrap: wrap; gap: 8px; }
+.emoji-opt {
+  width: 36px; height: 36px; border-radius: 10px; font-size: 18px;
+  background: var(--surface2); border: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all var(--transition);
+}
+.emoji-opt.selected { border-color: var(--accent); background: rgba(225,48,108,0.12); }
+.modal-footer { display: flex; gap: 10px; justify-content: flex-end; }
+
+/* ── ADMIN PANEL ── */
+#admin-panel { display: none; position: fixed; inset: 0; z-index: 300; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 20px; }
+#admin-panel.open { display: flex; }
+.admin-modal { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; width: 100%; max-width: 480px; max-height: 85vh; overflow-y: auto; box-shadow: var(--shadow-lg); animation: slideUp 0.2s ease; }
+.admin-header { padding: 22px 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+.admin-body { padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; }
+.badge-manage-item { display: flex; align-items: center; gap: 10px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 14px; }
+.badge-manage-item .badge-em { font-size: 18px; }
+.badge-manage-item .badge-nm { flex: 1; font-size: 14px; font-weight: 500; }
+.badge-manage-item button { background: none; border: none; cursor: pointer; color: var(--text3); padding: 4px; border-radius: 5px; display: flex; align-items: center; transition: color var(--transition); }
+.badge-manage-item button:hover { color: #ef4444; }
+.add-badge-row { display: flex; gap: 8px; }
+.add-badge-row input { flex: 1; }
+
+/* ── DRIVE MODAL ── */
+.drive-section { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.drive-section h4 { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.drive-section p { font-size: 12px; color: var(--text2); line-height: 1.6; }
+.drive-btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ── EMPTY STATE ── */
+.empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 80px 20px; gap: 16px; text-align: center; }
+.empty-state .icon { font-size: 56px; opacity: 0.4; }
+.empty-state h3 { font-size: 18px; font-weight: 600; color: var(--text2); }
+.empty-state p { font-size: 14px; color: var(--text3); max-width: 300px; line-height: 1.6; }
+
+/* ── TOAST ── */
+#toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 500; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.toast {
+  background: var(--surface2); border: 1px solid var(--border2); border-radius: var(--radius-sm);
+  padding: 12px 18px; font-size: 13px; font-weight: 500; color: var(--text);
+  box-shadow: var(--shadow); animation: slideInRight 0.25s ease; display: flex; align-items: center; gap: 8px;
+}
+.toast.success { border-color: var(--green); }
+.toast.error { border-color: #ef4444; }
+
+/* ── SHARE RECEIVED BANNER ── */
+#share-banner {
+  display: none; position: fixed; top: 70px; left: 50%; transform: translateX(-50%);
+  z-index: 150; background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff; padding: 12px 20px; border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 600; box-shadow: var(--shadow);
+  animation: slideUp 0.25s ease; white-space: nowrap;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideInRight { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+
+/* ── BREADCRUMB ── */
+.breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text3); margin-bottom: 20px; }
+.breadcrumb a { color: var(--text3); text-decoration: none; cursor: pointer; transition: color var(--transition); }
+.breadcrumb a:hover { color: var(--text); }
+
+.cat-name-edit { background: none; border: none; outline: none; color: var(--text); font-family: var(--font); font-size: 14px; font-weight: 500; width: 100%; cursor: text; padding: 0; }
+.move-cat-list { display: flex; flex-direction: column; gap: 6px; }
+.move-cat-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--surface2); border: 1.5px solid var(--border); cursor: pointer; font-size: 14px; font-weight: 500; transition: all var(--transition); }
+.move-cat-item:hover { border-color: var(--accent); background: rgba(225,48,108,0.08); }
+.move-cat-item.disabled { opacity: 0.4; pointer-events: none; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 640px) {
+  #sidebar { transform: translateX(-100%); }
+  #sidebar.mobile-open { transform: translateX(0); }
+  #main { margin-left: 0; }
+  #grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .topbar-actions .btn span { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- SHARE RECEIVED BANNER -->
+<div id="share-banner">📥 Reel URL received! Select a collection to save it.</div>
+
+<!-- TOPBAR -->
+<header id="topbar">
+  <div class="logo">⚡ IG Vault</div>
+  <div id="search-wrap">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input id="search" placeholder="Search reels, collections…" autocomplete="off"/>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn btn-ghost" onclick="openAddReel()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+      <span>Add Reel</span>
+    </button>
+    <button class="btn btn-ghost btn-icon" onclick="openDriveModal()" title="Google Drive Backup">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.16 12a19.79 19.79 0 0 1-3-8.63A2 2 0 0 1 3 1.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21 16z"/></svg>
+    </button>
+    <button class="btn btn-ghost btn-icon" onclick="openAdmin()" title="Badge Settings">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+    </button>
+    <button class="btn btn-ghost btn-icon" onclick="exportData()" title="Export JSON Backup">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    </button>
+    <label class="btn btn-ghost btn-icon" title="Import JSON Backup" style="cursor:pointer;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <input type="file" accept=".json" style="display:none" onchange="importData(event)"/>
+    </label>
+  </div>
+</header>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sidebar-section-label">Collections</div>
+  <div class="sidebar-item active" data-cat="__home__" onclick="navTo('__home__')">
+    <span class="cat-icon">🏠</span>
+    <span class="cat-name">All Collections</span>
+  </div>
+  <div class="sidebar-divider"></div>
+  <div id="sidebar-cats"></div>
+  <div class="sidebar-add-btn" onclick="openAddCategory()">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+    New Collection
+  </div>
+  <div class="sidebar-divider"></div>
+  <div class="drive-status" id="drive-status-indicator">
+    <div class="dot"></div>
+    <span id="drive-status-text">Drive not linked</span>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main id="main">
+  <div id="view-home"></div>
+  <div id="view-collection" style="display:none"></div>
+</main>
+
+<!-- TOAST -->
+<div id="toast-container"></div>
+
+<!-- ADD REEL MODAL -->
+<div id="modal-reel" class="modal-overlay" style="display:none" onclick="modalBgClick(event,'modal-reel')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-reel-title">Add Reel</div>
+      <button class="modal-close" onclick="closeModal('modal-reel')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Instagram URL *</label>
+        <input id="reel-url" placeholder="https://www.instagram.com/reel/..." oninput="handleUrlInput()"/>
+      </div>
+      <div class="field">
+        <label>Title (editable)</label>
+        <input id="reel-title" placeholder="e.g. @username or custom title"/>
+      </div>
+      <div class="field">
+        <label>Collection *</label>
+        <select id="reel-cat"></select>
+      </div>
+      <div class="field">
+        <label>Rating (1–10)</label>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <input type="range" id="reel-rating" min="1" max="10" value="5" oninput="document.getElementById('reel-rating-val').textContent=this.value" style="flex:1"/>
+          <span class="rating-value" id="reel-rating-val">5</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Priority Badges</label>
+        <div class="badge-selector" id="reel-badges"></div>
+      </div>
+      <div class="field">
+        <label>Personal Notes</label>
+        <textarea id="reel-notes" placeholder="Your thoughts, why you saved this…"></textarea>
+      </div>
+      <div class="field">
+        <label>Date Added</label>
+        <input type="date" id="reel-date"/>
+      </div>
+    </div>
+    <div class="modal-body" style="padding-top:0">
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('modal-reel')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveReel()">Save Reel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD CATEGORY MODAL -->
+<div id="modal-cat" class="modal-overlay" style="display:none" onclick="modalBgClick(event,'modal-cat')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-cat-title">New Collection</div>
+      <button class="modal-close" onclick="closeModal('modal-cat')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Collection Name *</label>
+        <input id="cat-name" placeholder="e.g. Dance, Study, Spirituality…"/>
+      </div>
+      <div class="field">
+        <label>Icon / Emoji</label>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <input id="cat-emoji" placeholder="🎵" maxlength="4" style="width:70px;text-align:center;font-size:20px"/>
+          <div class="emoji-pick" id="emoji-quick">
+            <div class="emoji-opt" onclick="pickEmoji('🎵')">🎵</div>
+            <div class="emoji-opt" onclick="pickEmoji('💃')">💃</div>
+            <div class="emoji-opt" onclick="pickEmoji('🧘')">🧘</div>
+            <div class="emoji-opt" onclick="pickEmoji('📚')">📚</div>
+            <div class="emoji-opt" onclick="pickEmoji('💻')">💻</div>
+            <div class="emoji-opt" onclick="pickEmoji('❤️')">❤️</div>
+            <div class="emoji-opt" onclick="pickEmoji('🌟')">🌟</div>
+            <div class="emoji-opt" onclick="pickEmoji('🔥')">🔥</div>
+            <div class="emoji-opt" onclick="pickEmoji('🎬')">🎬</div>
+            <div class="emoji-opt" onclick="pickEmoji('🏋️')">🏋️</div>
+            <div class="emoji-opt" onclick="pickEmoji('🎤')">🎤</div>
+            <div class="emoji-opt" onclick="pickEmoji('✈️')">✈️</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-body" style="padding-top:0">
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('modal-cat')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveCategory()">Create</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MOVE REEL MODAL -->
+<div id="modal-move" class="modal-overlay" style="display:none" onclick="modalBgClick(event,'modal-move')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Move to Collection</div>
+      <button class="modal-close" onclick="closeModal('modal-move')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--text2)">Select a collection to move this reel to:</p>
+      <div class="move-cat-list" id="move-cat-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- GOOGLE DRIVE MODAL -->
+<div id="modal-drive" class="modal-overlay" style="display:none" onclick="modalBgClick(event,'modal-drive')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">☁️ Google Drive Backup</div>
+      <button class="modal-close" onclick="closeModal('modal-drive')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="drive-section">
+        <h4>🔑 Step 1 — Connect Google Drive</h4>
+        <p>Enter your Google Drive API key and folder ID below. Your data is saved as a JSON file directly to your Drive. Free, private, and unlimited.</p>
+        <div class="field">
+          <label>Google API Key</label>
+          <input id="drive-api-key" placeholder="AIza..." type="password"/>
+        </div>
+        <div class="field">
+          <label>Drive Folder ID (optional)</label>
+          <input id="drive-folder-id" placeholder="Leave blank for root Drive folder"/>
+        </div>
+        <div class="drive-btn-row">
+          <button class="btn btn-primary" onclick="saveDriveConfig()">Save Config</button>
+          <button class="btn btn-ghost" onclick="testDriveConnection()" id="drive-test-btn">Test Connection</button>
+        </div>
+        <p style="font-size:11px;color:var(--text3)">
+          👉 How to get a free API key: Go to <strong>console.cloud.google.com</strong> → New Project → Enable Drive API → Credentials → Create API Key
+        </p>
+      </div>
+      <div class="drive-section">
+        <h4>☁️ Step 2 — Backup & Restore</h4>
+        <p>Back up your entire vault to Google Drive. You can restore it on any device.</p>
+        <div class="drive-btn-row">
+          <button class="btn btn-green" onclick="backupToDrive()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Backup to Drive
+          </button>
+          <button class="btn btn-ghost" onclick="restoreFromDrive()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Restore from Drive
+          </button>
+        </div>
+        <div id="drive-last-backup" style="font-size:11px;color:var(--text3)"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="admin-panel">
+  <div class="admin-modal">
+    <div class="admin-header">
+      <div class="modal-title">⚙️ Badge Settings</div>
+      <button class="modal-close" onclick="closeAdmin()">✕</button>
+    </div>
+    <div class="admin-body">
+      <p style="font-size:13px;color:var(--text2)">Manage your priority badges. Add new ones or delete existing ones.</p>
+      <div id="badge-list"></div>
+      <div class="add-badge-row">
+        <input id="new-badge-emoji" placeholder="🔥" maxlength="4" style="width:60px;text-align:center;font-size:18px"/>
+        <input id="new-badge-name" placeholder="Badge name…" style="flex:1"/>
+        <button class="btn btn-primary" onclick="addBadge()">Add</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+//  DATA MODEL
+// ══════════════════════════════════════════════
+let db = {
+  categories: [],
+  reels: [],
+  badges: [
+    {id:'b1', emoji:'🔥', name:'Hot'},
+    {id:'b2', emoji:'⭐', name:'Fav'},
+    {id:'b3', emoji:'📌', name:'Pinned'},
+    {id:'b4', emoji:'🎯', name:'Must Watch'},
+    {id:'b5', emoji:'💎', name:'Premium'},
+  ]
+};
+
+let driveConfig = { apiKey: '', folderId: '', fileId: '', lastBackup: '' };
+let currentCat = '__home__';
+let currentSort = 'date';
+let editingReelId = null;
+let editingCatId = null;
+let movingReelId = null;
+let searchQ = '';
+
+function save() {
+  localStorage.setItem('ig_vault_v3', JSON.stringify(db));
+}
+function load() {
+  try {
+    const d = localStorage.getItem('ig_vault_v3');
+    if (d) db = JSON.parse(d);
+    // Migrate from v2
+    if (!d) {
+      const old = localStorage.getItem('ig_vault_v2');
+      if (old) { db = JSON.parse(old); save(); }
+    }
+  } catch(e) {}
+  try {
+    const dc = localStorage.getItem('ig_vault_drive');
+    if (dc) driveConfig = JSON.parse(dc);
+  } catch(e) {}
+}
+
+function saveDriveCfg() { localStorage.setItem('ig_vault_drive', JSON.stringify(driveConfig)); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+// ══════════════════════════════════════════════
+//  RENDER
+// ══════════════════════════════════════════════
+function render() {
+  renderSidebar();
+  if (currentCat === '__home__') renderHome();
+  else renderCollection(currentCat);
+  updateDriveStatusUI();
+}
+
+function renderSidebar() {
+  const el = document.getElementById('sidebar-cats');
+  el.innerHTML = db.categories.map(c => {
+    const count = db.reels.filter(r => r.catId === c.id).length;
+    const active = currentCat === c.id ? 'active' : '';
+    return `<div class="sidebar-item ${active}" data-cat="${c.id}" onclick="navTo('${c.id}')">
+      <span class="cat-icon">${c.emoji||'📁'}</span>
+      <span class="cat-name">
+        <input class="cat-name-edit" value="${esc(c.name)}"
+          onclick="event.stopPropagation()"
+          onblur="renameCat('${c.id}',this.value)"
+          onkeydown="if(event.key==='Enter')this.blur()"
+        />
+      </span>
+      <span class="cat-count">${count}</span>
+      <div class="cat-actions" onclick="event.stopPropagation()">
+        <button onclick="openEditCategory('${c.id}')" title="Edit">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </button>
+        <button class="del" onclick="deleteCategory('${c.id}')" title="Delete">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+  document.querySelector('[data-cat="__home__"]').classList.toggle('active', currentCat === '__home__');
+}
+
+function renderHome() {
+  document.getElementById('view-collection').style.display = 'none';
+  const v = document.getElementById('view-home');
+  v.style.display = '';
+  if (db.categories.length === 0) {
+    v.innerHTML = `<div class="empty-state">
+      <div class="icon">📁</div>
+      <h3>No Collections Yet</h3>
+      <p>Create your first collection to start organizing your Instagram reels.</p>
+      <button class="btn btn-primary" onclick="openAddCategory()" style="margin-top:8px">Create Collection</button>
+    </div>`;
+    return;
+  }
+  let filtered = db.categories;
+  if (searchQ) filtered = filtered.filter(c => c.name.toLowerCase().includes(searchQ));
+  v.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
+      <h2 style="font-size:22px;font-weight:700;">All Collections</h2>
+      <button class="btn btn-primary" onclick="openAddCategory()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+        New Collection
+      </button>
+    </div>
+    <div id="cat-grid">${filtered.map(c => catCardHTML(c)).join('')}</div>
+  `;
+}
+
+function catCardHTML(c) {
+  const reels = db.reels.filter(r => r.catId === c.id);
+  const colors = [
+    ['#e1306c','#fd1d1d'],['#fcaf45','#f77737'],['#833ab4','#5851db'],
+    ['#22c55e','#16a34a'],['#3b82f6','#2563eb'],['#f43f5e','#ec4899'],
+  ];
+  const ci = Math.abs(c.name.split('').reduce((a,x)=>a+x.charCodeAt(0),0)) % colors.length;
+  const [c1,c2] = colors[ci];
+  return `<div class="cat-card" onclick="navTo('${c.id}')">
+    <div class="cat-card-bg" style="background:linear-gradient(135deg,${c1},${c2});"></div>
+    <div class="cat-card-overlay-bg"></div>
+    <div class="cat-card-label">
+      <span class="emoji">${c.emoji||'📁'}</span>
+      <span class="name">${esc(c.name)}</span>
+      <span class="count">${reels.length} reel${reels.length!==1?'s':''}</span>
+    </div>
+  </div>`;
+}
+
+function renderCollection(catId) {
+  document.getElementById('view-home').style.display = 'none';
+  const v = document.getElementById('view-collection');
+  v.style.display = '';
+  const cat = db.categories.find(c=>c.id===catId);
+  if (!cat) { navTo('__home__'); return; }
+
+  let reels = db.reels.filter(r => r.catId === catId);
+  if (searchQ) reels = reels.filter(r =>
+    (r.title||'').toLowerCase().includes(searchQ) ||
+    (r.url||'').toLowerCase().includes(searchQ) ||
+    (r.notes||'').toLowerCase().includes(searchQ)
+  );
+  if (currentSort === 'az') reels.sort((a,b)=>(a.title||'').localeCompare(b.title||''));
+  else if (currentSort === 'rating') reels.sort((a,b)=>(b.rating||0)-(a.rating||0));
+  else if (currentSort === 'priority') reels.sort((a,b)=>(b.badges||[]).length-(a.badges||[]).length);
+  else reels.sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));
+
+  const sortLabels = {date:'Date Added',az:'A–Z',rating:'Top Rated',priority:'My Priority'};
+  v.innerHTML = `
+    <div class="breadcrumb">
+      <a onclick="navTo('__home__')">Collections</a>
+      <span>›</span>
+      <span style="color:var(--text)">${esc(cat.name)}</span>
+    </div>
+    <div id="collection-header">
+      <div class="collection-title">
+        <span class="emoji">${cat.emoji||'📁'}</span>
+        <span>${esc(cat.name)}</span>
+        <span class="collection-count">${reels.length}</span>
+      </div>
+      <div class="header-right">
+        <div class="sort-wrap">
+          <button class="sort-btn" onclick="toggleSortDD()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="21" y1="10" x2="7" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="21" y1="18" x2="7" y2="18"/></svg>
+            ${sortLabels[currentSort]}
+          </button>
+          <div class="sort-dropdown" id="sort-dd">
+            ${Object.entries(sortLabels).map(([k,lbl])=>`<div class="sort-option ${currentSort===k?'active':''}" onclick="setSort('${k}')">${lbl}</div>`).join('')}
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="openAddReel('${catId}')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          Add Reel
+        </button>
+      </div>
+    </div>
+    <div id="grid">${reels.length ? reels.map(r=>reelCardHTML(r)).join('') : emptyReelState()}</div>
+  `;
+  if (reels.length) setTimeout(processEmbeds, 50);
+}
+
+function reelCardHTML(r) {
+  const badgesHTML = (r.badges||[]).map(bid => {
+    const b = db.badges.find(x=>x.id===bid);
+    return b ? `<span class="badge">${b.emoji} ${b.name}</span>` : '';
+  }).join('');
+  const notesIcon = r.notes ? `<span class="card-notes-indicator" title="${esc(r.notes)}">
+    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    Note
+  </span>` : '';
+  const cleanUrl = (r.url||'').split('?')[0].replace(/\/$/, '');
+
+  return `<div class="card" data-id="${r.id}">
+    <div class="card-actions">
+      <a href="${esc(r.url)}" target="_blank" class="card-action-btn" title="Open in Instagram">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      </a>
+      <button class="card-action-btn" onclick="openEditReel('${r.id}')" title="Edit">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+      <button class="card-action-btn" onclick="openMoveReel('${r.id}')" title="Move">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
+      </button>
+      <button class="card-action-btn del" onclick="deleteReel('${r.id}')" title="Delete">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+      </button>
+    </div>
+    ${badgesHTML ? `<div class="card-badges-overlay">${badgesHTML}</div>` : ''}
+    <div class="card-embed-wrap" id="embed-wrap-${r.id}">
+      <div class="embed-loading" id="embed-loading-${r.id}">
+        <div class="sk sk-circle"></div>
+        <div class="sk sk-thumb"></div>
+        <div class="sk sk-line"></div>
+        <div class="sk sk-line2"></div>
+      </div>
+      <blockquote
+        class="instagram-media"
+        data-instgrm-permalink="${esc(cleanUrl)}/"
+        data-instgrm-version="14"
+        style="width:100%;margin:0;border:none;"
+      ></blockquote>
+    </div>
+    <div class="card-meta-bar">
+      <div class="card-meta-top">
+        <input class="card-title-input" value="${esc(r.title||'Untitled')}"
+          onblur="inlineEditTitle('${r.id}',this.value)"
+          onkeydown="if(event.key==='Enter')this.blur()"
+          title="Click to edit title"
+        />
+        ${r.rating ? `<span class="card-rating-pill">★ ${r.rating}</span>` : ''}
+      </div>
+      <div class="card-meta-bottom">
+        <span class="card-date">${r.dateAdded||formatDate(r.createdAt)}</span>
+        ${notesIcon}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── INSTAGRAM EMBED ENGINE ──
+let igEmbedLoaded = false;
+function processEmbeds() {
+  if (window.instgrm) {
+    window.instgrm.Embeds.process();
+    setTimeout(hideEmbedLoadings, 1800);
+  } else if (!igEmbedLoaded) {
+    igEmbedLoaded = true;
+    const s = document.createElement('script');
+    s.src = 'https://www.instagram.com/embed.js';
+    s.async = true;
+    s.onload = () => { if (window.instgrm) window.instgrm.Embeds.process(); setTimeout(hideEmbedLoadings, 2200); };
+    s.onerror = () => { showEmbedFallbacks(); };
+    document.body.appendChild(s);
+  } else {
+    setTimeout(processEmbeds, 500);
+  }
+}
+function hideEmbedLoadings() {
+  document.querySelectorAll('[id^="embed-loading-"]').forEach(el => { el.style.display = 'none'; });
+}
+function showEmbedFallbacks() {
+  document.querySelectorAll('[id^="embed-loading-"]').forEach(el => {
+    el.innerHTML = `<div class="embed-fallback">
+      <div class="icon">📷</div>
+      <p>Preview unavailable. You need to be online & logged into Instagram.</p>
+    </div>`;
+  });
+}
+
+function emptyReelState() {
+  return `<div class="empty-state" style="grid-column:1/-1">
+    <div class="icon">🎬</div>
+    <h3>No Reels Here</h3>
+    <p>Add your first Instagram reel to this collection.</p>
+    <button class="btn btn-primary" onclick="openAddReel('${currentCat}')" style="margin-top:8px">Add Reel</button>
+  </div>`;
+}
+
+function formatDate(ts) {
+  if (!ts) return '';
+  return new Date(ts).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'});
+}
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ══════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════
+function navTo(catId) { currentCat = catId; render(); window.scrollTo(0,0); }
+
+// ══════════════════════════════════════════════
+//  SORT
+// ══════════════════════════════════════════════
+function toggleSortDD() { document.getElementById('sort-dd')?.classList.toggle('open'); }
+function setSort(s) { currentSort = s; document.getElementById('sort-dd')?.classList.remove('open'); render(); }
+document.addEventListener('click', e => { if (!e.target.closest('.sort-wrap')) document.getElementById('sort-dd')?.classList.remove('open'); });
+
+// ══════════════════════════════════════════════
+//  SEARCH
+// ══════════════════════════════════════════════
+document.getElementById('search').addEventListener('input', e => { searchQ = e.target.value.toLowerCase().trim(); render(); });
+
+// ══════════════════════════════════════════════
+//  MODALS
+// ══════════════════════════════════════════════
+function openModal(id) { document.getElementById(id).style.display='flex'; }
+function closeModal(id) { document.getElementById(id).style.display='none'; }
+function modalBgClick(e,id) { if(e.target.id===id) closeModal(id); }
+
+// ── ADD / EDIT REEL ──
+function openAddReel(catId, prefillUrl='') {
+  editingReelId = null;
+  document.getElementById('modal-reel-title').textContent = 'Add Reel';
+  document.getElementById('reel-url').value = prefillUrl;
+  document.getElementById('reel-title').value = '';
+  document.getElementById('reel-rating').value = 5;
+  document.getElementById('reel-rating-val').textContent = '5';
+  document.getElementById('reel-notes').value = '';
+  document.getElementById('reel-date').value = new Date().toISOString().slice(0,10);
+  populateCatSelect(catId||currentCat);
+  populateBadgeSelector([]);
+  if (prefillUrl) handleUrlInput();
+  openModal('modal-reel');
+}
+
+function openEditReel(id) {
+  const r = db.reels.find(x=>x.id===id);
+  if (!r) return;
+  editingReelId = id;
+  document.getElementById('modal-reel-title').textContent = 'Edit Reel';
+  document.getElementById('reel-url').value = r.url||'';
+  document.getElementById('reel-title').value = r.title||'';
+  document.getElementById('reel-rating').value = r.rating||5;
+  document.getElementById('reel-rating-val').textContent = r.rating||5;
+  document.getElementById('reel-notes').value = r.notes||'';
+  document.getElementById('reel-date').value = r.dateAdded||new Date().toISOString().slice(0,10);
+  populateCatSelect(r.catId);
+  populateBadgeSelector(r.badges||[]);
+  openModal('modal-reel');
+}
+
+function populateCatSelect(selectedId) {
+  const el = document.getElementById('reel-cat');
+  el.innerHTML = db.categories.map(c =>
+    `<option value="${c.id}" ${c.id===selectedId?'selected':''}>${c.emoji||''} ${c.name}</option>`
+  ).join('');
+  if (!db.categories.length) el.innerHTML = '<option value="">— Create a collection first —</option>';
+}
+
+function populateBadgeSelector(selected) {
+  document.getElementById('reel-badges').innerHTML = db.badges.map(b =>
+    `<div class="badge-toggle ${selected.includes(b.id)?'selected':''}" data-bid="${b.id}" onclick="toggleBadge(this)">${b.emoji} ${b.name}</div>`
+  ).join('');
+}
+
+function toggleBadge(el) { el.classList.toggle('selected'); }
+
+function handleUrlInput() {
+  const url = document.getElementById('reel-url').value.trim();
+  const title = document.getElementById('reel-title');
+  if (!title.value) {
+    const m = url.match(/instagram\.com\/(?:reels?\/)?(?:[^/?]+\/)?(?:@)?([a-zA-Z0-9._]+)/);
+    if (m && m[1] && m[1] !== 'reel' && m[1] !== 'p') title.value = '@' + m[1];
+  }
+}
+
+function saveReel() {
+  const url = document.getElementById('reel-url').value.trim();
+  const catId = document.getElementById('reel-cat').value;
+  if (!url) { toast('Please enter an Instagram URL','error'); return; }
+  if (!catId) { toast('Please select a collection','error'); return; }
+  const selectedBadges = [...document.querySelectorAll('.badge-toggle.selected')].map(el=>el.dataset.bid);
+
+  if (editingReelId) {
+    const idx = db.reels.findIndex(r=>r.id===editingReelId);
+    if (idx>-1) {
+      db.reels[idx] = { ...db.reels[idx], url, title: document.getElementById('reel-title').value.trim() || extractTitle(url), catId, rating: parseInt(document.getElementById('reel-rating').value), badges: selectedBadges, notes: document.getElementById('reel-notes').value.trim(), dateAdded: document.getElementById('reel-date').value };
+    }
+    toast('Reel updated ✓','success');
+  } else {
+    db.reels.push({ id: uid(), url, title: document.getElementById('reel-title').value.trim() || extractTitle(url), catId, rating: parseInt(document.getElementById('reel-rating').value), badges: selectedBadges, notes: document.getElementById('reel-notes').value.trim(), dateAdded: document.getElementById('reel-date').value, createdAt: new Date().toISOString() });
+    toast('Reel saved ✓','success');
+  }
+  save(); closeModal('modal-reel'); render();
+}
+
+function extractTitle(url) {
+  try { const m = url.match(/instagram\.com\/([a-zA-Z0-9._]+)/); return m ? '@'+m[1] : 'Instagram Reel'; } catch { return 'Instagram Reel'; }
+}
+
+function deleteReel(id) {
+  if (!confirm('Delete this reel?')) return;
+  db.reels = db.reels.filter(r=>r.id!==id);
+  save(); render(); toast('Reel deleted');
+}
+
+function inlineEditTitle(id, val) {
+  const r = db.reels.find(x=>x.id===id);
+  if (r && val.trim()) { r.title = val.trim(); save(); }
+}
+
+// ── MOVE REEL ──
+function openMoveReel(id) {
+  movingReelId = id;
+  const r = db.reels.find(x=>x.id===id);
+  const list = document.getElementById('move-cat-list');
+  list.innerHTML = db.categories.map(c =>
+    `<div class="move-cat-item ${c.id===r.catId?'disabled':''}" onclick="moveReel('${c.id}')">
+      <span>${c.emoji||'📁'}</span>
+      <span>${esc(c.name)}</span>
+      ${c.id===r.catId?'<span style="font-size:11px;color:var(--text3);margin-left:auto">Current</span>':''}
+    </div>`
+  ).join('');
+  openModal('modal-move');
+}
+
+function moveReel(catId) {
+  const r = db.reels.find(x=>x.id===movingReelId);
+  if (r) { r.catId = catId; save(); render(); toast('Moved ✓','success'); }
+  closeModal('modal-move');
+}
+
+// ── CATEGORY ──
+function openAddCategory() {
+  editingCatId = null;
+  document.getElementById('modal-cat-title').textContent = 'New Collection';
+  document.getElementById('cat-name').value = '';
+  document.getElementById('cat-emoji').value = '';
+  document.querySelectorAll('.emoji-opt').forEach(e=>e.classList.remove('selected'));
+  openModal('modal-cat');
+}
+
+function openEditCategory(id) {
+  const c = db.categories.find(x=>x.id===id);
+  if (!c) return;
+  editingCatId = id;
+  document.getElementById('modal-cat-title').textContent = 'Edit Collection';
+  document.getElementById('cat-name').value = c.name;
+  document.getElementById('cat-emoji').value = c.emoji||'';
+  openModal('modal-cat');
+}
+
+function pickEmoji(e) {
+  document.getElementById('cat-emoji').value = e;
+  document.querySelectorAll('.emoji-opt').forEach(el => el.classList.toggle('selected', el.textContent===e));
+}
+
+function saveCategory() {
+  const name = document.getElementById('cat-name').value.trim();
+  const emoji = document.getElementById('cat-emoji').value.trim() || '📁';
+  if (!name) { toast('Collection name required','error'); return; }
+  if (editingCatId) {
+    const c = db.categories.find(x=>x.id===editingCatId);
+    if (c) { c.name = name; c.emoji = emoji; }
+    toast('Collection updated ✓','success');
+  } else {
+    db.categories.push({id:uid(), name, emoji, createdAt: new Date().toISOString()});
+    toast('Collection created ✓','success');
+  }
+  save(); closeModal('modal-cat'); render();
+}
+
+function deleteCategory(id) {
+  const c = db.categories.find(x=>x.id===id);
+  const count = db.reels.filter(r=>r.catId===id).length;
+  const msg = count ? `Delete "${c?.name}"? This will also delete ${count} reel(s).` : `Delete "${c?.name}"?`;
+  if (!confirm(msg)) return;
+  db.categories = db.categories.filter(c=>c.id!==id);
+  db.reels = db.reels.filter(r=>r.catId!==id);
+  if (currentCat === id) currentCat = '__home__';
+  save(); render(); toast('Collection deleted');
+}
+
+function renameCat(id, val) {
+  const c = db.categories.find(x=>x.id===id);
+  if (c && val.trim()) { c.name = val.trim(); save(); renderSidebar(); }
+}
+
+// ── ADMIN / BADGES ──
+function openAdmin() { renderBadgeList(); document.getElementById('admin-panel').classList.add('open'); }
+function closeAdmin() { document.getElementById('admin-panel').classList.remove('open'); }
+function renderBadgeList() {
+  document.getElementById('badge-list').innerHTML = db.badges.map(b =>
+    `<div class="badge-manage-item">
+      <span class="badge-em">${b.emoji}</span>
+      <span class="badge-nm">${esc(b.name)}</span>
+      <button onclick="deleteBadge('${b.id}')" title="Delete">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+      </button>
+    </div>`
+  ).join('');
+}
+function addBadge() {
+  const emoji = document.getElementById('new-badge-emoji').value.trim();
+  const name = document.getElementById('new-badge-name').value.trim();
+  if (!name) { toast('Badge name required','error'); return; }
+  db.badges.push({id:uid(), emoji: emoji||'🏷️', name});
+  document.getElementById('new-badge-emoji').value = '';
+  document.getElementById('new-badge-name').value = '';
+  save(); renderBadgeList(); toast('Badge added ✓','success');
+}
+function deleteBadge(id) {
+  if (!confirm('Delete this badge?')) return;
+  db.badges = db.badges.filter(b=>b.id!==id);
+  db.reels.forEach(r => { r.badges = (r.badges||[]).filter(bid=>bid!==id); });
+  save(); renderBadgeList(); toast('Badge deleted');
+}
+
+// ── EXPORT / IMPORT ──
+function exportData() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `ig-vault-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  toast('Backup exported ✓','success');
+}
+function importData(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const imported = JSON.parse(ev.target.result);
+      if (!imported.categories || !imported.reels) throw new Error('Invalid');
+      if (!confirm('This will replace all your current data. Continue?')) return;
+      db = imported; if (!db.badges) db.badges = [];
+      save(); render(); toast('Backup restored ✓','success');
+    } catch { toast('Invalid backup file','error'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+// ══════════════════════════════════════════════
+//  GOOGLE DRIVE BACKUP
+// ══════════════════════════════════════════════
+function openDriveModal() {
+  document.getElementById('drive-api-key').value = driveConfig.apiKey || '';
+  document.getElementById('drive-folder-id').value = driveConfig.folderId || '';
+  const lb = document.getElementById('drive-last-backup');
+  lb.textContent = driveConfig.lastBackup ? `Last backup: ${new Date(driveConfig.lastBackup).toLocaleString()}` : 'No backup yet.';
+  openModal('modal-drive');
+}
+
+function saveDriveConfig() {
+  driveConfig.apiKey = document.getElementById('drive-api-key').value.trim();
+  driveConfig.folderId = document.getElementById('drive-folder-id').value.trim();
+  saveDriveCfg();
+  updateDriveStatusUI();
+  toast('Drive config saved ✓','success');
+}
+
+function updateDriveStatusUI() {
+  const el = document.getElementById('drive-status-indicator');
+  const txt = document.getElementById('drive-status-text');
+  if (driveConfig.apiKey) {
+    el.classList.add('connected');
+    txt.textContent = driveConfig.lastBackup ? `Drive: backed up ${timeAgo(driveConfig.lastBackup)}` : 'Drive linked';
+  } else {
+    el.classList.remove('connected');
+    txt.textContent = 'Drive not linked';
+  }
+}
+
+function timeAgo(iso) {
+  const diff = Date.now() - new Date(iso).getTime();
+  const m = Math.floor(diff/60000);
+  if (m < 1) return 'just now';
+  if (m < 60) return `${m}m ago`;
+  const h = Math.floor(m/60);
+  if (h < 24) return `${h}h ago`;
+  return `${Math.floor(h/24)}d ago`;
+}
+
+async function testDriveConnection() {
+  if (!driveConfig.apiKey) { toast('Save your API key first','error'); return; }
+  const btn = document.getElementById('drive-test-btn');
+  btn.textContent = 'Testing…'; btn.disabled = true;
+  try {
+    const res = await fetch(`https://www.googleapis.com/drive/v3/about?fields=user&key=${driveConfig.apiKey}`);
+    const data = await res.json();
+    if (data.user) {
+      toast(`Connected as ${data.user.displayName} ✓`, 'success');
+    } else {
+      toast('Connection failed. Check your API key.', 'error');
+    }
+  } catch {
+    toast('Connection failed. Check your API key.','error');
+  }
+  btn.textContent = 'Test Connection'; btn.disabled = false;
+}
+
+async function backupToDrive() {
+  if (!driveConfig.apiKey) { toast('Set up Drive config first','error'); openDriveModal(); return; }
+  toast('Backing up to Drive…');
+  const content = JSON.stringify(db, null, 2);
+  const fileName = 'ig-vault-backup.json';
+  try {
+    // Check if file already exists
+    let fileId = driveConfig.fileId;
+    if (!fileId) {
+      const searchRes = await fetch(
+        `https://www.googleapis.com/drive/v3/files?q=name='${fileName}'${driveConfig.folderId?` and '${driveConfig.folderId}' in parents`:''}&key=${driveConfig.apiKey}`
+      );
+      const searchData = await searchRes.json();
+      if (searchData.files && searchData.files.length > 0) fileId = searchData.files[0].id;
+    }
+
+    let res;
+    if (fileId) {
+      // Update existing file
+      res = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=media&key=${driveConfig.apiKey}`, {
+        method: 'PATCH',
+        headers: {'Content-Type': 'application/json'},
+        body: content
+      });
+    } else {
+      // Create new file
+      const meta = { name: fileName, mimeType: 'application/json' };
+      if (driveConfig.folderId) meta.parents = [driveConfig.folderId];
+      const form = new FormData();
+      form.append('metadata', new Blob([JSON.stringify(meta)], {type:'application/json'}));
+      form.append('file', new Blob([content], {type:'application/json'}));
+      res = await fetch(`https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&key=${driveConfig.apiKey}`, {
+        method: 'POST', body: form
+      });
+    }
+
+    if (res.ok) {
+      const data = await res.json();
+      driveConfig.fileId = data.id || fileId;
+      driveConfig.lastBackup = new Date().toISOString();
+      saveDriveCfg();
+      updateDriveStatusUI();
+      document.getElementById('drive-last-backup').textContent = `Last backup: ${new Date().toLocaleString()}`;
+      toast('Backed up to Drive ✓','success');
+    } else {
+      const err = await res.json();
+      toast(`Drive error: ${err.error?.message || 'Unknown error'}`, 'error');
+    }
+  } catch(e) {
+    toast('Backup failed. Check API key & permissions.','error');
+  }
+}
+
+async function restoreFromDrive() {
+  if (!driveConfig.apiKey) { toast('Set up Drive config first','error'); openDriveModal(); return; }
+  if (!confirm('Restore from Drive? This will replace your current data.')) return;
+  toast('Restoring from Drive…');
+  try {
+    let fileId = driveConfig.fileId;
+    if (!fileId) {
+      const searchRes = await fetch(
+        `https://www.googleapis.com/drive/v3/files?q=name='ig-vault-backup.json'&key=${driveConfig.apiKey}`
+      );
+      const searchData = await searchRes.json();
+      if (searchData.files && searchData.files.length > 0) fileId = searchData.files[0].id;
+    }
+    if (!fileId) { toast('No backup file found on Drive','error'); return; }
+
+    const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media&key=${driveConfig.apiKey}`);
+    if (res.ok) {
+      const imported = await res.json();
+      if (!imported.categories || !imported.reels) { toast('Invalid backup file','error'); return; }
+      db = imported; if (!db.badges) db.badges = [];
+      save(); render(); closeModal('modal-drive');
+      toast('Restored from Drive ✓','success');
+    } else {
+      toast('Restore failed. File not accessible.','error');
+    }
+  } catch(e) {
+    toast('Restore failed. Check API key & permissions.','error');
+  }
+}
+
+// ══════════════════════════════════════════════
+//  PWA SHARE TARGET HANDLER
+// ══════════════════════════════════════════════
+function handleShareTarget() {
+  const params = new URLSearchParams(window.location.search);
+  const sharedUrl = params.get('url') || params.get('text') || '';
+  if (sharedUrl && sharedUrl.includes('instagram.com')) {
+    // Show banner
+    const banner = document.getElementById('share-banner');
+    banner.style.display = 'block';
+    setTimeout(() => { banner.style.display = 'none'; }, 4000);
+    // Open add reel modal with prefilled URL
+    setTimeout(() => openAddReel(currentCat !== '__home__' ? currentCat : (db.categories[0]?.id || ''), sharedUrl), 400);
+    // Clean URL
+    window.history.replaceState({}, '', window.location.pathname);
+  }
+}
+
+// ── TOAST ──
+function toast(msg, type='') {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  const icons = {success:'✓', error:'✕', '':'ℹ'};
+  t.innerHTML = `<span>${icons[type]||'ℹ'}</span> ${msg}`;
+  c.appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translateX(10px)'; t.style.transition='0.3s'; setTimeout(()=>t.remove(),300); }, 2800);
+}
+
+// ── KEYBOARD ──
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeModal('modal-reel'); closeModal('modal-cat'); closeModal('modal-move'); closeModal('modal-drive'); closeAdmin(); }
+});
+
+// ── SERVICE WORKER ──
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+load();
+render();
+handleShareTarget();
+</script>
+</body>
+</html>
